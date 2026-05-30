@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>需求回顾管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>需求回顾管理系统</h1>
+        <nav>
+            <button class="nav-btn active" data-tab="sprints">迭代管理</button>
+            <button class="nav-btn" data-tab="requirements">需求管理</button>
+            <button class="nav-btn" data-tab="changes">变更记录</button>
+            <button class="nav-btn" data-tab="summary">迭代总结</button>
+            <button class="nav-btn" data-tab="on-time">准时交付率</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="sprints" class="tab-content active">
+            <div class="section-header">
+                <h2>迭代列表</h2>
+                <button class="btn-primary" onclick="openSprintModal()">+ 新建迭代</button>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>迭代编号</th>
+                        <th>开始日期</th>
+                        <th>结束日期</th>
+                        <th>目标描述</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="sprints-body"></tbody>
+            </table>
+        </section>
+
+        <section id="requirements" class="tab-content">
+            <div class="section-header">
+                <h2>需求列表</h2>
+                <div class="filters">
+                    <select id="filter-sprint">
+                        <option value="">全部迭代</option>
+                    </select>
+                    <select id="filter-status">
+                        <option value="">全部状态</option>
+                        <option value="待开发">待开发</option>
+                        <option value="开发中">开发中</option>
+                        <option value="测试中">测试中</option>
+                        <option value="已上线">已上线</option>
+                        <option value="已延期">已延期</option>
+                        <option value="已取消">已取消</option>
+                    </select>
+                    <select id="filter-priority">
+                        <option value="">全部优先级</option>
+                        <option value="P0">P0</option>
+                        <option value="P1">P1</option>
+                        <option value="P2">P2</option>
+                        <option value="P3">P3</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="openRequirementModal()">+ 新建需求</button>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>标题</th>
+                        <th>所属迭代</th>
+                        <th>优先级</th>
+                        <th>初始工时</th>
+                        <th>实际工时</th>
+                        <th>状态</th>
+                        <th>计划完成</th>
+                        <th>实际完成</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="requirements-body"></tbody>
+            </table>
+        </section>
+
+        <section id="changes" class="tab-content">
+            <div class="section-header">
+                <h2>变更记录</h2>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>需求标题</th>
+                        <th>变更类型</th>
+                        <th>旧值</th>
+                        <th>新值</th>
+                        <th>备注</th>
+                        <th>时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="changes-body"></tbody>
+            </table>
+        </section>
+
+        <section id="summary" class="tab-content">
+            <div class="section-header">
+                <h2>迭代总结</h2>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>迭代</th>
+                        <th>总需求数</th>
+                        <th>已完成</th>
+                        <th>按期完成</th>
+                        <th>延期</th>
+                        <th>已取消</th>
+                        <th>完成率</th>
+                        <th>准时率</th>
+                        <th>平均延误(小时)</th>
+                        <th>总预估工时</th>
+                        <th>总实际工时</th>
+                    </tr>
+                </thead>
+                <tbody id="summary-body"></tbody>
+            </table>
+        </section>
+
+        <section id="on-time" class="tab-content">
+            <div class="section-header">
+                <h2>准时交付率</h2>
+            </div>
+            <div class="chart-container">
+                <canvas id="on-time-chart" width="800" height="400"></canvas>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>迭代</th>
+                        <th>总需求数</th>
+                        <th>按期完成数</th>
+                        <th>准时交付率</th>
+                    </tr>
+                </thead>
+                <tbody id="on-time-body"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <div id="sprint-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('sprint-modal')">&times;</span>
+            <h3 id="sprint-modal-title">新建迭代</h3>
+            <form id="sprint-form">
+                <input type="hidden" id="sprint-id">
+                <label>迭代编号: <input type="text" id="sprint-name" required></label>
+                <label>开始日期: <input type="date" id="sprint-start" required></label>
+                <label>结束日期: <input type="date" id="sprint-end" required></label>
+                <label>目标描述: <textarea id="sprint-desc" rows="3"></textarea></label>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="requirement-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('requirement-modal')">&times;</span>
+            <h3 id="requirement-modal-title">新建需求</h3>
+            <form id="requirement-form">
+                <input type="hidden" id="req-id">
+                <label>标题: <input type="text" id="req-title" required></label>
+                <label>所属迭代:
+                    <select id="req-sprint" required></select>
+                </label>
+                <label>优先级:
+                    <select id="req-priority" required>
+                        <option value="P0">P0</option>
+                        <option value="P1">P1</option>
+                        <option value="P2">P2</option>
+                        <option value="P3">P3</option>
+                    </select>
+                </label>
+                <label>初始工时估算(小时): <input type="number" id="req-estimated" step="0.5" min="0"></label>
+                <label>实际工时(小时): <input type="number" id="req-actual" step="0.5" min="0"></label>
+                <label>状态:
+                    <select id="req-status" required>
+                        <option value="待开发">待开发</option>
+                        <option value="开发中">开发中</option>
+                        <option value="测试中">测试中</option>
+                        <option value="已上线">已上线</option>
+                        <option value="已延期">已延期</option>
+                        <option value="已取消">已取消</option>
+                    </select>
+                </label>
+                <label>计划完成日期: <input type="date" id="req-planned-end"></label>
+                <label>实际完成日期: <input type="date" id="req-actual-end"></label>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
